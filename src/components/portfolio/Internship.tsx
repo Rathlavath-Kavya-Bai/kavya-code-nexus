@@ -3,17 +3,18 @@ import { SectionHeader } from "./About";
 import { Briefcase, Eye, Upload, Loader2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePortfolioAssets } from "@/lib/portfolio-assets";
+import { INTERNSHIP_CERTIFICATE_KEYS } from "@/lib/portfolio-data";
 
 const internships = [
   {
-    id: "servicenow",
+    id: "servicenow" as const,
     title: "ServiceNow Virtual Internship",
     org: "SmartBridge",
     desc: "Completed training in ServiceNow Administration, Flows, Reports, ATF, and Agentic AI. Gained exposure to ServiceNow Micro-Certification and CSA exam preparation.",
     tags: ["ServiceNow Administration", "Flows", "Reports", "ATF", "Agentic AI", "CSA Preparation"],
   },
   {
-    id: "salesforce",
+    id: "salesforce" as const,
     title: "Salesforce Virtual Internship",
     org: "SmartBridge",
     desc: "Completed a 2-month virtual internship in Salesforce Certified Administrator with AI Agentforce Specialization. Gained foundational exposure to Salesforce Administration and AI Agentforce.",
@@ -55,10 +56,10 @@ export function Internship() {
   );
 }
 
-function InternshipCertificate({ internshipId, title }: { internshipId: string; title: string }) {
-  const { assets, isOwner, uploadingKey, upload } = usePortfolioAssets();
+function InternshipCertificate({ internshipId, title }: { internshipId: keyof typeof INTERNSHIP_CERTIFICATE_KEYS; title: string }) {
+  const { assets, isOwner, loading, assetErrors, uploadingKey, upload } = usePortfolioAssets();
   const inputRef = useRef<HTMLInputElement>(null);
-  const key = `internship-${internshipId}`;
+  const key = INTERNSHIP_CERTIFICATE_KEYS[internshipId];
   const source = assets[key];
   const busy = uploadingKey === key;
 
@@ -76,9 +77,9 @@ function InternshipCertificate({ internshipId, title }: { internshipId: string; 
         ) : (
           <>
             <Button variant="link" disabled className="text-[10px] font-mono h-auto p-0" aria-label={`View Internship Certificate — ${title}`}>
-              <Eye />View Certificate
+              {loading ? <Loader2 className="animate-spin" /> : <Eye />}View Certificate
             </Button>
-            <p className="text-[11px] text-muted-foreground mt-1">Certificate not uploaded yet</p>
+            <p className="text-[11px] text-muted-foreground mt-1" role={assetErrors[key] || assetErrors.all ? "alert" : "status"}>{loading ? "Loading certificate…" : assetErrors[key] || assetErrors.all || "Certificate not uploaded yet"}</p>
           </>
         )}
         {isOwner && (

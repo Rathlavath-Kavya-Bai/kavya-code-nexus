@@ -1,16 +1,8 @@
 /**
  * Central configuration for every external link and file used by the portfolio.
  *
- * HOW TO ADD REAL FILES / LINKS
- * ------------------------------
- * 1. Resume:
- *    - Drop your PDF at:  public/resume/Kavya_Bai_Rathlavath_Resume.pdf
- *    - Then set RESUME_URL below to "/resume/Kavya_Bai_Rathlavath_Resume.pdf"
- *    - Until then the UI shows an upload option (owner edit mode) instead of a broken link.
- *
- * 2. Certificates:
- *    - Drop each file at:  public/certificates/<file>.pdf|.png|.jpg|.webp
- *    - Then set `fileUrl` on the matching entry in CERTIFICATES.
+ * Resume and certificates are managed through owner uploads in Lovable Cloud.
+ * Course certificates and internship completion certificates have separate asset keys.
  *
  * 3. Projects:
  *    - Fill in `githubUrl` / `liveUrl` with REAL URLs only.
@@ -100,6 +92,11 @@ export const CERTIFICATES: Certificate[] = [
   { id: "html-udemy", title: "HTML for Beginners", issuer: "Udemy", fileUrl: "" },
   { id: "servicenow-welcome", title: "Welcome to ServiceNow", issuer: "ServiceNow · January 2026", fileUrl: "" },
 ];
+
+export const INTERNSHIP_CERTIFICATE_KEYS = {
+  servicenow: "internship-servicenow",
+  salesforce: "internship-salesforce",
+} as const;
 
 export function isImageUrl(url: string) {
   return /\.(png|jpe?g|webp|gif|avif)$/i.test(url);

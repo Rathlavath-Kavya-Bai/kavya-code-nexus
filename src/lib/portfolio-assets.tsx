@@ -18,6 +18,7 @@ type PortfolioAssetsContextValue = {
   user: User | null;
   isOwner: boolean;
   loading: boolean;
+  assetErrors: Record<string, string>;
   uploadingKey: string | null;
   error: string;
   signIn: () => Promise<void>;
@@ -40,6 +41,7 @@ export function PortfolioAssetsProvider({ children }: { children: ReactNode }) {
   const [assets, setAssets] = useState<Record<string, PortfolioAsset>>({});
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [assetErrors, setAssetErrors] = useState<Record<string, string>>({});
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const uploadLock = useRef(false);
@@ -50,13 +52,17 @@ export function PortfolioAssetsProvider({ children }: { children: ReactNode }) {
       .select("asset_key, storage_path, file_name, mime_type");
     if (readError) {
       setError("Portfolio files could not be loaded. Please refresh the page.");
+      setAssetErrors({ all: "Files could not be loaded. Please refresh and try again." });
       return;
     }
     const next: Record<string, PortfolioAsset> = {};
+    const nextErrors: Record<string, string> = {};
     await Promise.all(
       (data ?? []).map(async (row) => {
         const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
-        if (signError) setError("A portfolio file could not be opened. Please refresh and try again.");
+        if (signError || !signed?.signedUrl) {
+          nextErrors[row.asset_key] = "This file could not be opened. Please refresh and try again.";
+        }
         if (signed?.signedUrl) {
           next[row.asset_key] = {
             key: row.asset_key,
@@ -67,6 +73,7 @@ export function PortfolioAssetsProvider({ children }: { children: ReactNode }) {
         }
       }),
     );
+    setAssetErrors(nextErrors);
     setAssets(next);
   }, []);
 
@@ -178,8 +185,8 @@ export function PortfolioAssetsProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ assets, user, isOwner, loading, uploadingKey, error, signIn, signOut, upload }),
-    [assets, user, isOwner, loading, uploadingKey, error, signIn, signOut, upload],
+    () => ({ assets, user, isOwner, loading, assetErrors, uploadingKey, error, signIn, signOut, upload }),
+    [assets, user, isOwner, loading, assetErrors, uploadingKey, error, signIn, signOut, upload],
   );
 
   return <PortfolioAssetsContext.Provider value={value}>{children}</PortfolioAssetsContext.Provider>;

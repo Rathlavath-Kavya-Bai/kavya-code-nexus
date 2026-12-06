@@ -70,7 +70,7 @@ export function Achievements() {
 }
 
 function CertCard({ cert }: { cert: Certificate }) {
-  const { assets, isOwner, uploadingKey, upload } = usePortfolioAssets();
+  const { assets, isOwner, loading, assetErrors, uploadingKey, upload } = usePortfolioAssets();
   const inputRef = useRef<HTMLInputElement>(null);
   const key = `certificate-${cert.id}`;
   const source = assets[key];
@@ -86,7 +86,7 @@ function CertCard({ cert }: { cert: Certificate }) {
         <div className="text-[11px] text-muted-foreground">{cert.issuer}</div>
         {source ? <Button variant="link" asChild className="text-[10px] font-mono text-neon-cyan mt-2 h-auto p-0"><a href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`View Certificate — ${cert.title}`}>
             <Eye className="w-3 h-3" /> View Certificate
-          </a></Button> : <><Button variant="link" disabled className="text-[10px] font-mono mt-2 h-auto p-0" aria-label={`View Certificate — ${cert.title}`}><Eye />View Certificate</Button><p className="text-[11px] text-muted-foreground mt-1">File not uploaded yet</p></>}
+          </a></Button> : <><Button variant="link" disabled className="text-[10px] font-mono mt-2 h-auto p-0" aria-label={`View Certificate — ${cert.title}`}>{loading ? <Loader2 className="animate-spin" /> : <Eye />}View Certificate</Button><p className="text-[11px] text-muted-foreground mt-1" role={assetErrors[key] || assetErrors.all ? "alert" : "status"}>{loading ? "Loading certificate…" : assetErrors[key] || assetErrors.all || "File not uploaded yet"}</p></>}
         {isOwner && (
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
