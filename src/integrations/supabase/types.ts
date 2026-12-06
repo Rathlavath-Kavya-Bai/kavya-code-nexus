@@ -24,6 +24,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           asset_key: string
           file_name: string
