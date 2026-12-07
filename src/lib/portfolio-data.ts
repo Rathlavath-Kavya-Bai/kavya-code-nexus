@@ -98,6 +98,14 @@ export const INTERNSHIP_CERTIFICATE_KEYS = {
   salesforce: "internship-salesforce",
 } as const;
 
+/** Asset keys the public portfolio may expose through expiring signed links. */
+export const PUBLIC_PORTFOLIO_ASSET_KEYS = [
+  "resume",
+  "profilePhoto",
+  ...CERTIFICATES.map((certificate) => `certificate-${certificate.id}`),
+  ...Object.values(INTERNSHIP_CERTIFICATE_KEYS),
+];
+
 export function isImageUrl(url: string) {
   return /\.(png|jpe?g|webp|gif|avif)$/i.test(url);
 }

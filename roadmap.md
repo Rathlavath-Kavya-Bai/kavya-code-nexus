@@ -1,5 +1,7 @@
 # Portfolio update
 
+- [x] Bind the four selected portfolio storage actions to the owner and preserve public file viewing with expiring links.
+
 - [x] Restore AI matcher, render four sample role buttons, and verify each selection plus a real AI response in the preview.
 
 - [x] Preserve visual identity; remove AI matcher; correct Skills and About.

@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import type { User } from "@supabase/supabase-js";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { getPortfolioAssetLinks } from "@/lib/portfolio-assets.functions";
 
 const OWNER_EMAIL = "kavyabairathlavath@gmail.com";
 const BUCKET = "portfolio-files";
@@ -45,37 +47,40 @@ export function PortfolioAssetsProvider({ children }: { children: ReactNode }) {
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const uploadLock = useRef(false);
+  const loadAssetLinks = useServerFn(getPortfolioAssetLinks);
 
   const loadAssets = useCallback(async () => {
-    const { data, error: readError } = await supabase
-      .from("portfolio_assets")
-      .select("asset_key, storage_path, file_name, mime_type");
-    if (readError) {
+    let response;
+    try {
+      response = await loadAssetLinks();
+    } catch {
+      setError("Portfolio files could not be loaded. Please refresh the page.");
+      setAssetErrors({ all: "Files could not be loaded. Please refresh and try again." });
+      return;
+    }
+    if (response.unavailable) {
       setError("Portfolio files could not be loaded. Please refresh the page.");
       setAssetErrors({ all: "Files could not be loaded. Please refresh and try again." });
       return;
     }
     const next: Record<string, PortfolioAsset> = {};
     const nextErrors: Record<string, string> = {};
-    await Promise.all(
-      (data ?? []).map(async (row) => {
-        const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
-        if (signError || !signed?.signedUrl) {
-          nextErrors[row.asset_key] = "This file could not be opened. Please refresh and try again.";
-        }
-        if (signed?.signedUrl) {
-          next[row.asset_key] = {
-            key: row.asset_key,
-            url: signed.signedUrl,
-            fileName: row.file_name,
-            mimeType: row.mime_type,
-          };
-        }
-      }),
-    );
+    response.assets.forEach((asset) => {
+      if (!asset.url) {
+        nextErrors[asset.key] = "This file could not be opened. Please refresh and try again.";
+        return;
+      }
+      next[asset.key] = {
+        key: asset.key,
+        url: asset.url,
+        fileName: asset.fileName,
+        mimeType: asset.mimeType,
+      };
+    });
+    setError("");
     setAssetErrors(nextErrors);
     setAssets(next);
-  }, []);
+  }, [loadAssetLinks]);
 
   useEffect(() => {
     let active = true;
